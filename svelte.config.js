@@ -1,12 +1,9 @@
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-vercel';
 
 export default {
 	kit: {
 		adapter: adapter({
-			pages: 'build',
-			assets: 'build',
-			precompress: false,
-			strict: true
+			runtime: 'nodejs24.x'
 		}),
 		prerender: {
 			handleHttpError: 'fail'
