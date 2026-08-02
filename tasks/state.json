@@ -1,0 +1,39 @@
+{
+  "wave": 1,
+  "task": "STUDENT 2026-08-02 (attended). Wave 1 CLOSED — ten prerendered routes, one shell, one shader, two modes, all gates green. FINDING: the client's wordmark had to become vector before the flourish was possible at all; a raster cannot be stroked by dashoffset, so scripts/trace-mark.py (Moore boundary following + RDP, no dependencies past Pillow) is load-bearing rather than an optimisation. IoU 0.9185 against the source alpha, floor set at 0.90 and gated. FINDING: two gates were defective before they were green — the chrome gate demanded byte-identical nav across pages when the nav's job is to differ on the current page, and the label gate passed while counting zero icons because its regex could not span newlines. Both fixed before the surface, per CLAUDE.md. FINDING: the shader is not decoration over the same video the live site plays; requestVideoFrameCallback means one texture upload per decoded frame rather than per display refresh, so a 24fps transfer on a 120Hz panel costs 24 uploads a second. NEXT: the reel is 17.7 MB and is the entire page budget on its own — re-encode before anything else is optimised.",
+  "gates": {
+    "route": "passed — 10/10 routes emitted build/<route>/index.html",
+    "chrome": "passed — one nav shape hash across 10 pages, current-page marker normalised out and separately required",
+    "clock": "passed — 168/168 hours well-formed; Monday closed, Saturday open, after-hours closed",
+    "mark": "passed — IoU 0.9185 against static/brand/wordmark.png, floor 0.90",
+    "weight": "passed — 150 KB client JS of a 175 KB budget, 21 KB CSS, 66 KB heaviest HTML",
+    "face_grid": "passed — 0 layout values off the 4px scale, legal set {1,2,4,6}",
+    "face_vocabulary": "passed — 29 chrome regions, no roadmap language",
+    "face_labels": "passed — 95 icons across 10 pages, no bare glyph in a control",
+    "face_origin": "passed — 0 external asset requests",
+    "contrast": "NOT MEASURED — both modes unproven against WCAG AA; --ink-faint on --paper is the suspect pair",
+    "face_look": "NOT PROVEN — no visual gate is self-certifiable; parked to REVIEW"
+  },
+  "blocked": false,
+  "next": [
+    "STUDENT re-encode static/brand/reel.mp4 — 17.7 MB is the whole page budget. Target ~2 MB H.264 at 960px plus an HEVC alt; the shader samples a texture, so source resolution above the canvas is waste.",
+    "STUDENT measure contrast for both modes and record the numbers in tasks/todo.md; fix any pair under AA by moving the token, never by exempting the pair.",
+    "STUDENT build the native shells once (npm run app:mac) and record artifact sizes.",
+    "STUDENT sitemap.xml derived from ROUTES, and an Open Graph image per route generated from the mark."
+  ],
+  "parked": [
+    "REVIEW — the face, both modes, on a real display. Nothing in verify.sh touches this.",
+    "DECIDE — keep 'We can't wait to meet you' as a display line on /about, or cut it.",
+    "DECIDE — the About typo fix (source reads 'We intend specialize'); recorded in DOCS/CONTENT.md, unvetoed.",
+    "DECIDE — /shop links out to Big Cartel, or grows a real catalogue.",
+    "CLIENT — product names, an event feed, the SMS endpoint, and a Strange Ways Instagram handle (the published one belongs to Acme Comics Downtown)."
+  ],
+  "records": {
+    "law": "~/CLAUDE.md",
+    "mechanism": "DOCS/FACTORY.md",
+    "content": "DOCS/CONTENT.md",
+    "ledger": "tasks/todo.md"
+  },
+  "updated": "2026-08-02",
+  "branch": "none — not a git repository yet"
+}

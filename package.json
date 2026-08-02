@@ -1,0 +1,36 @@
+{
+	"name": "strange-ways",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"tokens": "node scripts/tokens.mjs",
+		"mark": "python3 scripts/trace-mark.py",
+		"predev": "npm run tokens",
+		"dev": "vite dev",
+		"prebuild": "npm run tokens",
+		"build": "vite build",
+		"preview": "vite preview",
+		"serve": "npx --yes sirv-cli build --port 4173 --host --single false",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"verify": "bash verify.sh",
+		"app": "tauri dev",
+		"app:mac": "tauri build",
+		"app:ios": "tauri ios build",
+		"app:android": "tauri android build"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-auto": "^7.0.1",
+		"@sveltejs/adapter-static": "^3.0.10",
+		"@sveltejs/kit": "^2.63.0",
+		"@sveltejs/vite-plugin-svelte": "^7.1.2",
+		"@tauri-apps/cli": "^2.11.4",
+		"@unocss/reset": "^66.7.5",
+		"svelte": "^5.56.1",
+		"svelte-check": "^4.6.0",
+		"typescript": "^6.0.3",
+		"unocss": "^66.7.5",
+		"vite": "^8.0.16"
+	}
+}

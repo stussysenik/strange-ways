@@ -1,0 +1,254 @@
+@import '@unocss/reset/tailwind.css';
+@import './tokens.css';
+
+/*
+ * Base layer.
+ *
+ * Everything a utility class cannot say: the root type, the grain that carries
+ * the grunge ground without an image request, the focus rule, and the
+ * hand-typed keyframes the mark and the tracking bar run on.
+ *
+ * Nothing here styles a component. If a rule below starts describing a card or
+ * a hero, it belongs in the markup as utilities instead.
+ */
+
+/* ---------------------------------------------------------------- root ---- */
+
+html {
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 16px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	-webkit-text-size-adjust: 100%;
+	/* iOS: honour the notch, and let the status bar tint follow the mode */
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 1ms !important;
+	}
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	overflow-x: hidden;
+}
+
+::selection {
+	background: var(--state);
+	color: #fff;
+}
+
+/* Mode change repaints the whole page. Cross-fading it reads as a dissolve
+ * rather than a flash, and colour is the only property that moves. */
+html,
+body {
+	transition:
+		background-color var(--motion-slow) var(--motion-ease),
+		color var(--motion-slow) var(--motion-ease);
+}
+
+/* ---------------------------------------------------------------- grain ---- */
+
+/*
+ * The ground.
+ *
+ * The live site loads a 345 KB JPEG of scratched concrete on every page. This
+ * is the same read at 0 bytes: two repeating gradients at a prime-ish angle
+ * plus an SVG feTurbulence, composited at the mode's grain opacity. It sits in
+ * a pseudo-element on <body> so it never intercepts a pointer.
+ */
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	opacity: var(--grain);
+	background-image:
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>"),
+		repeating-linear-gradient(
+			107deg,
+			transparent 0 3px,
+			color-mix(in srgb, var(--ink) 40%, transparent) 3px 4px
+		);
+	background-size:
+		180px 180px,
+		auto;
+	mix-blend-mode: overlay;
+}
+
+/* Everything the visitor reads sits above the grain. */
+#page {
+	position: relative;
+	z-index: 1;
+}
+
+/* ---------------------------------------------------------- typography ---- */
+
+/*
+ * The display voice is the wordmark's posture: heavy, tight, italic, uppercase.
+ * `font-synthesis: none` refuses a faked oblique — if SF Pro Display is absent
+ * the fallback slants by transform below, which stays legible where a
+ * synthesised italic smears.
+ */
+.display {
+	font-synthesis: none;
+	transform: skewX(-9deg);
+	transform-origin: 0 100%;
+}
+
+/* Optical correction: a skewed block leans off its left margin at large sizes.
+ * The padding gives the lean somewhere to go without breaking the grid. */
+.display-lg {
+	padding-right: 0.08em;
+}
+
+/* Chrome numerals must not jump as a clock ticks. */
+.tnum {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- the grid ---- */
+
+/*
+ * The magnetic grid, made visible.
+ *
+ * Held down, the ` key paints the 12 columns and the 24px baseline over the
+ * live page. It is a build tool that ships: a layout that only looks aligned
+ * is a layout nobody checked.
+ */
+[data-grid='on']::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	pointer-events: none;
+	background-image:
+		repeating-linear-gradient(
+			to bottom,
+			color-mix(in srgb, var(--state) 30%, transparent) 0 1px,
+			transparent 1px var(--grid-rhythm)
+		),
+		repeating-linear-gradient(
+			to right,
+			color-mix(in srgb, var(--state) 16%, transparent) 0 1px,
+			transparent 1px calc((100% - var(--grid-margin) * 2) / var(--grid-cols))
+		);
+	background-position:
+		0 0,
+		var(--grid-margin) 0;
+	background-size:
+		100% 100%,
+		calc(100% - var(--grid-margin) * 2) 100%;
+	background-repeat: no-repeat;
+}
+
+/* ------------------------------------------------------------ the magic ---- */
+
+/*
+ * The mark draws itself.
+ *
+ * One hand-typed CSS animation over the traced contours: the outline runs on
+ * as a stroke via dashoffset, then the fill arrives behind it. `pathLength`
+ * is normalised to 1 in the markup, so a single dasharray covers 29 contours
+ * of wildly different perimeters — the reason the mark had to become vector.
+ *
+ * 2016 rules apply: no library, no timeline, no JavaScript. The animation is
+ * declarative and the browser owns the clock.
+ */
+@keyframes mark-draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes mark-fill {
+	from {
+		fill-opacity: 0;
+	}
+	to {
+		fill-opacity: 1;
+	}
+}
+
+/*
+ * The tracking bar.
+ *
+ * A VHS head-switching artefact: a band of displaced signal that crawls up the
+ * frame. Composited on the GPU — it animates `translate3d` only, never a
+ * layout property.
+ */
+@keyframes tracking {
+	from {
+		transform: translate3d(0, 110%, 0);
+	}
+	to {
+		transform: translate3d(0, -110%, 0);
+	}
+}
+
+/* A hairline that wipes in from its leading edge. Used to separate bands
+ * without a border that was always there. */
+@keyframes rule-in {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+
+/* --------------------------------------------------------------- focus ---- */
+
+/* Keyboard focus is always visible; pointer focus never is. */
+:focus-visible {
+	outline: 2px solid var(--state-hi);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- links ---- */
+
+/*
+ * A link in body copy is underlined from the ink colour and switches to the
+ * state colour on hover. Underline offset is set so descenders survive.
+ */
+.prose a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+	transition: color var(--motion-fast) var(--motion-ease);
+}
+
+.prose a:hover {
+	color: var(--state);
+	text-decoration-color: var(--state);
+}
+
+/* ---------------------------------------------------------------- print ---- */
+
+@media print {
+	body::before,
+	[data-grid]::after,
+	canvas,
+	video {
+		display: none !important;
+	}
+}
